@@ -1,0 +1,103 @@
+# ---------------------------------------------------------------
+# Dependencies
+# ---------------------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+.yarnrc.yml
+pnpm-lock.yaml.tmp
+
+# ---------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------
+dist/
+dist-ssr/
+build/
+out/
+*.tsbuildinfo
+.vite/
+.cache/
+
+# ---------------------------------------------------------------
+# Environment & secrets  (NEVER commit these)
+# ---------------------------------------------------------------
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.cer
+secrets/
+.secrets
+credentials*
+*credentials*.json
+.netrc
+.npmrc
+*.token
+
+# ---------------------------------------------------------------
+# Logs & temp
+# ---------------------------------------------------------------
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+/tmp/
+.tmp/
+*.tmp
+*.bak
+*.orig
+
+# ---------------------------------------------------------------
+# OS / editor cruft
+# ---------------------------------------------------------------
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.sw?
+*~
+
+# ---------------------------------------------------------------
+# Raw CAD / working files (keep only the optimized web model)
+# ---------------------------------------------------------------
+# SolidWorks source assemblies are not part of the web build.
+*.SLDPRT
+*.SLDASM
+*.sldprt
+*.sldasm
+*.STEP
+*.step
+*.STP
+*.stp
+*.x_t
+*.x_b
+*.stl
+*.obj
+*.fbx
+# Archive dumps
+*.zip
+*.7z
+*.rar
+
+# ---------------------------------------------------------------
+# Test / coverage
+# ---------------------------------------------------------------
+coverage/
+.nyc_output/
+playwright-report/
+test-results/
