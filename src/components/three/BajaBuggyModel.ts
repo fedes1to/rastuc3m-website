@@ -7,7 +7,7 @@ export interface BajaBuggyHandles {
   bodyGroup: THREE.Group;
   wheels: THREE.Group[];
   springs: THREE.Mesh[];
-  update: (time: number, speed: number, steer: number) => void;
+  update: (time: number, speed: number, steer: number, dt?: number) => void;
   setWireframe: (wire: boolean) => void;
   dispose: () => void;
 }
@@ -320,22 +320,42 @@ export function createBajaBuggy(): BajaBuggyHandles {
   const ptInnerAxle = new THREE.Vector3();
   const ptOuterAxle = new THREE.Vector3();
 
-  const update = (time: number, speed: number, steer: number) => {
+  // CAD tyre radius (hardpoint y = contact patch on the ground)
+  const WHEEL_RADIUS = 0.2936;
+  // Matches the terrain scroll rate in RallyStageCanvas: world units/s per speed unit
+  const GROUND_UNITS_PER_SPEED = 5.2;
+  // Cap the spin so fast tyres stay readable instead of aliasing into a strobe
+  const MAX_WHEEL_OMEGA = 34;
+  // Suspension travel is deliberately tiny: the wheels stay planted on the ground
+  const WHEEL_TRAVEL = 0.0034;
+  let wheelSpinAngle = 0;
+
+  const update = (time: number, speed: number, steer: number, dt = 1 / 60) => {
+    const safeDt = Math.min(Math.max(dt, 0), 0.05);
+
     const bodyY = Math.sin(time * (3.6 + speed)) * (0.012 + speed * 0.007);
     bodyGroup.position.y = bodyY;
     bodyGroup.rotation.z = Math.sin(time * 2.8) * 0.012 * (0.5 + speed * 0.4);
     bodyGroup.rotation.x = Math.cos(time * 2.2) * 0.014 * (0.4 + speed * 0.35);
 
-    corners.forEach((c, idx) => {
-      const bump = Math.sin(time * (4.2 + speed * 1.2) + idx * 1.6) * (0.014 + speed * 0.008);
+    // Spin is frame-rate independent and tied to the ground scrolling under the car
+    const wheelOmega = Math.min(
+      (GROUND_UNITS_PER_SPEED * speed) / WHEEL_RADIUS,
+      MAX_WHEEL_OMEGA
+    );
+    wheelSpinAngle -= wheelOmega * safeDt;
+
+    // Both wheels of an axle ride the same bump: front and rear pairs only differ in phase
+    const frontLift = Math.sin(time * 3.1) * WHEEL_TRAVEL;
+    const rearLift = Math.sin(time * 3.1 - 0.9) * WHEEL_TRAVEL;
+
+    corners.forEach((c) => {
+      const bump = c.front ? frontLift : rearLift;
       c.group.position.y = c.baseY + bump;
+      c.group.rotation.y = c.front ? steer : 0;
 
       if (c.spinGroup) {
-        c.spinGroup.rotation.z -= speed * 0.095;
-      }
-
-      if (c.front) {
-        c.group.rotation.y = steer;
+        c.spinGroup.rotation.z = wheelSpinAngle;
       }
 
       ptTopChassis.copy(c.topMount);

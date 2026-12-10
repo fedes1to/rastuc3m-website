@@ -222,8 +222,9 @@ export function RallyStageCanvas({
       }
       attr.needsUpdate = true;
 
-      const steer = Math.sin(elapsed * 1.2) * 0.12 + pointer.x * 0.12;
-      buggy.update(elapsed, smoothSpeed, steer);
+      // Gentle driver corrections only: large idle steering made the front wheels wobble
+      const steer = Math.sin(elapsed * 0.8) * 0.045 + pointer.x * 0.1;
+      buggy.update(elapsed, smoothSpeed, steer, dt);
 
       for (let i = 0; i < dustCount; i++) {
         dLife[i] -= dt * (s.boostMode ? 1.85 : 1.15);
