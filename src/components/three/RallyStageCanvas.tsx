@@ -222,9 +222,9 @@ export function RallyStageCanvas({
       }
       attr.needsUpdate = true;
 
-      // Only follow the pointer: any idle steering made the front wheels slalom/wobble
-      const steer = pointer.x * 0.085;
-      buggy.update(elapsed, smoothSpeed, steer, dt);
+      // The car is on a straight stage: wheels never steer. Pointer parallax only moves
+      // the camera — steering the wheels with it read as them flapping left/right.
+      buggy.update(elapsed, smoothSpeed, 0, dt);
 
       for (let i = 0; i < dustCount; i++) {
         dLife[i] -= dt * (s.boostMode ? 1.85 : 1.15);

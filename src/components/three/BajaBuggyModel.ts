@@ -291,6 +291,22 @@ export function createBajaBuggy(): BajaBuggyHandles {
         }
       });
 
+      // Rubber has to be matte: specular hotspots sliding across the tread as it spins
+      // are what makes a wheel look like a wobbling plate, even when the spin is true.
+      cloned.traverse((obj) => {
+        if (obj instanceof THREE.Mesh && /^Tire/.test(obj.name)) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            const sm = m as THREE.MeshStandardMaterial;
+            if (sm && 'roughness' in sm) {
+              sm.roughness = 0.96;
+              sm.metalness = 0;
+              sm.envMapIntensity = 0.3;
+            }
+          });
+        }
+      });
+
       const cadChassis = cloned.getObjectByName('ChassisGroup');
       if (cadChassis) {
         bodyGroup.add(cadChassis);
@@ -320,13 +336,13 @@ export function createBajaBuggy(): BajaBuggyHandles {
   const ptInnerAxle = new THREE.Vector3();
   const ptOuterAxle = new THREE.Vector3();
 
-  // CAD tyre radius (hardpoint y = contact patch on the ground)
-  const WHEEL_RADIUS = 0.2936;
-  // Matches the terrain scroll rate in RallyStageCanvas: world units/s per speed unit
-  const GROUND_UNITS_PER_SPEED = 5.2;
-  // Never advance the tyre more than ~4.5 deg in a single frame: past half of the
-  // tread-lug spacing the lugs appear to rock back and forth instead of spinning
-  const MAX_STEP_PER_FRAME = (4.5 * Math.PI) / 180;
+  // Wheel spin is deliberately cinematic, not physical. Matching the scrolling ground
+  // means ~4 rev/s on this CAD wheel, and without motion blur that reads as flicker /
+  // "wobbling plate" on any display. ~1 rev/s stays legible and never strobes.
+  const WHEEL_OMEGA = 6.2; // rad/s
+  // Hard ceiling on the angle travelled per frame (adaptive to the real frame time), so
+  // a 60 Hz panel and a 360 Hz panel both see a smooth, continuous rotation.
+  const MAX_STEP_PER_FRAME = (3.5 * Math.PI) / 180;
   // Suspension travel is deliberately tiny: the wheels stay planted on the ground
   const WHEEL_TRAVEL = 0.0012;
   let wheelSpinAngle = 0;
@@ -339,11 +355,9 @@ export function createBajaBuggy(): BajaBuggyHandles {
     bodyGroup.rotation.z = Math.sin(time * 2.8) * 0.012 * (0.5 + speed * 0.4);
     bodyGroup.rotation.x = Math.cos(time * 2.2) * 0.014 * (0.4 + speed * 0.35);
 
-    // Spin is frame-rate independent and tied to the ground scrolling under the car.
-    // The per-frame cap adapts to the real frame time, so a 60 Hz screen and a 360 Hz
-    // screen both get a smooth, non-strobing tyre instead of aliased "wobble".
+    // Frame-rate independent, with a nudge for boost mode
     const wheelOmega = Math.min(
-      (GROUND_UNITS_PER_SPEED * speed) / WHEEL_RADIUS,
+      WHEEL_OMEGA * (0.9 + speed * 0.075),
       MAX_STEP_PER_FRAME / safeDt
     );
     wheelSpinAngle -= wheelOmega * safeDt;
