@@ -222,8 +222,8 @@ export function RallyStageCanvas({
       }
       attr.needsUpdate = true;
 
-      // Gentle driver corrections only: large idle steering made the front wheels wobble
-      const steer = Math.sin(elapsed * 0.8) * 0.045 + pointer.x * 0.1;
+      // Only follow the pointer: any idle steering made the front wheels slalom/wobble
+      const steer = pointer.x * 0.085;
       buggy.update(elapsed, smoothSpeed, steer, dt);
 
       for (let i = 0; i < dustCount; i++) {

@@ -324,10 +324,11 @@ export function createBajaBuggy(): BajaBuggyHandles {
   const WHEEL_RADIUS = 0.2936;
   // Matches the terrain scroll rate in RallyStageCanvas: world units/s per speed unit
   const GROUND_UNITS_PER_SPEED = 5.2;
-  // Cap the spin so fast tyres stay readable instead of aliasing into a strobe
-  const MAX_WHEEL_OMEGA = 34;
+  // Never advance the tyre more than ~4.5 deg in a single frame: past half of the
+  // tread-lug spacing the lugs appear to rock back and forth instead of spinning
+  const MAX_STEP_PER_FRAME = (4.5 * Math.PI) / 180;
   // Suspension travel is deliberately tiny: the wheels stay planted on the ground
-  const WHEEL_TRAVEL = 0.0034;
+  const WHEEL_TRAVEL = 0.0012;
   let wheelSpinAngle = 0;
 
   const update = (time: number, speed: number, steer: number, dt = 1 / 60) => {
@@ -338,10 +339,12 @@ export function createBajaBuggy(): BajaBuggyHandles {
     bodyGroup.rotation.z = Math.sin(time * 2.8) * 0.012 * (0.5 + speed * 0.4);
     bodyGroup.rotation.x = Math.cos(time * 2.2) * 0.014 * (0.4 + speed * 0.35);
 
-    // Spin is frame-rate independent and tied to the ground scrolling under the car
+    // Spin is frame-rate independent and tied to the ground scrolling under the car.
+    // The per-frame cap adapts to the real frame time, so a 60 Hz screen and a 360 Hz
+    // screen both get a smooth, non-strobing tyre instead of aliased "wobble".
     const wheelOmega = Math.min(
       (GROUND_UNITS_PER_SPEED * speed) / WHEEL_RADIUS,
-      MAX_WHEEL_OMEGA
+      MAX_STEP_PER_FRAME / safeDt
     );
     wheelSpinAngle -= wheelOmega * safeDt;
 
