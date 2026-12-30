@@ -24,7 +24,7 @@ const WAYPOINTS: Waypoint[] = [
     labelEs: 'LEGANÉS · MADRID',
     labelEn: 'LEGANÉS · MADRID',
     lonLat: [-3.763, 40.328],
-    zoomFactor: 1.55,
+    zoomFactor: 1.48,
     color: '#CBD665',
   },
   {
@@ -32,7 +32,7 @@ const WAYPOINTS: Waypoint[] = [
     labelEs: 'MAROC XVIII · SAHARA',
     labelEn: 'MAROC XVIII · SAHARA',
     lonLat: [-4.01, 31.1],
-    zoomFactor: 1.75,
+    zoomFactor: 1.68,
     color: '#CBD665',
   },
   {
@@ -48,13 +48,11 @@ const WAYPOINTS: Waypoint[] = [
     labelEs: 'TALLER UC3M · HOY',
     labelEn: 'UC3M WORKSHOP · NOW',
     lonLat: [-3.763, 40.328],
-    zoomFactor: 1.45,
+    zoomFactor: 1.42,
     color: '#CBD665',
   },
 ];
 
-// Pre-merge all background countries (excluding Antarctica 010) into ONE MultiPolygon
-// so Canvas2D executes 1 fill call instead of 177 separate country fills per frame.
 const topology = countriesAtlas as unknown as Topology<{
   countries: GeometryCollection;
 }>;
@@ -179,13 +177,14 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
         (WAYPOINTS[idxB].zoomFactor - WAYPOINTS[idxA].zoomFactor) * easedT;
 
       const isMobile = width < 768;
-      const mobileZoom = isMobile ? 1 + (zoomFactor - 1) * 0.55 : zoomFactor;
+      const mobileZoom = isMobile ? 1 + (zoomFactor - 1) * 0.52 : zoomFactor;
       const baseRadius = isMobile
         ? Math.min(width * 0.36, height * 0.22)
-        : Math.min(width, height) * 0.44;
+        : Math.min(width, height) * 0.43;
       const scale = baseRadius * mobileZoom;
-      const centerX = width > 960 ? width * 0.44 : width * 0.5;
-      const centerY = isMobile ? height * 0.47 : height * 0.53;
+      // Keep the globe centered squarely in the open window between left copy & right photo card
+      const centerX = width > 960 ? width * 0.49 : width * 0.5;
+      const centerY = isMobile ? height * 0.47 : height * 0.52;
 
       cachedProjection = geoOrthographic()
         .scale(scale)
@@ -198,77 +197,89 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
       offCtx.save();
       offCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      offCtx.fillStyle = '#0f0d02';
+      offCtx.fillStyle = '#0d0b02';
       offCtx.fillRect(0, 0, width, height);
 
+      // Multi-stop atmospheric halo glow
       const atmosGrad = offCtx.createRadialGradient(
         centerX,
         centerY,
-        scale * 0.85,
+        scale * 0.86,
         centerX,
         centerY,
-        scale * 1.18
+        scale * 1.24
       );
-      atmosGrad.addColorStop(0, 'rgba(221, 88, 58, 0.14)');
-      atmosGrad.addColorStop(0.55, 'rgba(146, 166, 167, 0.12)');
-      atmosGrad.addColorStop(1, 'rgba(15, 13, 2, 0)');
+      atmosGrad.addColorStop(0, 'rgba(221, 88, 58, 0.2)');
+      atmosGrad.addColorStop(0.45, 'rgba(146, 166, 167, 0.14)');
+      atmosGrad.addColorStop(1, 'rgba(13, 11, 2, 0)');
       offCtx.fillStyle = atmosGrad;
       offCtx.fillRect(0, 0, width, height);
 
+      // Lit ocean sphere gradient for crisp 3D volume
+      const oceanGrad = offCtx.createRadialGradient(
+        centerX - scale * 0.32,
+        centerY - scale * 0.32,
+        scale * 0.08,
+        centerX,
+        centerY,
+        scale
+      );
+      oceanGrad.addColorStop(0, '#242009');
+      oceanGrad.addColorStop(0.55, '#151204');
+      oceanGrad.addColorStop(1, '#0b0901');
+
       offCtx.beginPath();
       path({ type: 'Sphere' });
-      offCtx.fillStyle = '#151204';
+      offCtx.fillStyle = oceanGrad;
       offCtx.fill();
-      offCtx.strokeStyle = 'rgba(221, 88, 58, 0.45)';
-      offCtx.lineWidth = 1.5;
+      offCtx.strokeStyle = 'rgba(221, 88, 58, 0.5)';
+      offCtx.lineWidth = 1.6;
       offCtx.stroke();
 
       offCtx.beginPath();
       path(graticule);
       offCtx.strokeStyle = 'rgba(146, 166, 167, 0.14)';
+      offCtx.lineWidth = 0.7;
+      offCtx.stroke();
+
+      offCtx.beginPath();
+      path(mergedBgLand);
+      offCtx.fillStyle = '#2b260c';
+      offCtx.fill();
+
+      offCtx.beginPath();
+      path(bordersGeo);
+      offCtx.strokeStyle = 'rgba(146, 166, 167, 0.32)';
       offCtx.lineWidth = 0.75;
       offCtx.stroke();
 
-      // Single fast fill call for all background landmasses
-      offCtx.beginPath();
-      path(mergedBgLand);
-      offCtx.fillStyle = '#26220a';
-      offCtx.fill();
-
-      // Single stroke call for country borders
-      offCtx.beginPath();
-      path(bordersGeo);
-      offCtx.strokeStyle = 'rgba(146, 166, 167, 0.34)';
-      offCtx.lineWidth = 0.8;
-      offCtx.stroke();
-
-      // Only 3 target countries highlighted individually
+      // Target countries (Spain, Morocco, USA) with subtle luminous rim
       for (const feat of targetCountries.features) {
         offCtx.beginPath();
         path(feat);
-        offCtx.fillStyle = '#4F4D3B';
+        offCtx.fillStyle = feat.id === '840' ? 'rgba(221, 88, 58, 0.28)' : 'rgba(203, 214, 101, 0.22)';
         offCtx.fill();
         offCtx.strokeStyle =
-          feat.id === '840' ? 'rgba(221, 88, 58, 0.9)' : 'rgba(203, 214, 101, 0.88)';
-        offCtx.lineWidth = 1.5;
+          feat.id === '840' ? 'rgba(239, 106, 72, 0.95)' : 'rgba(203, 214, 101, 0.95)';
+        offCtx.lineWidth = 1.6;
         offCtx.stroke();
       }
 
-      const drawStaticArc = (arc: GeoJSON.LineString, color: string, alpha: number) => {
-        offCtx.save();
-        offCtx.beginPath();
-        path(arc);
-        offCtx.strokeStyle = color;
-        offCtx.globalAlpha = alpha;
-        offCtx.lineWidth = 2.0;
-        offCtx.setLineDash([7, 5]);
-        offCtx.stroke();
-        offCtx.restore();
-      };
-
-      drawStaticArc(ARC_LEGANES_MAROC, '#CBD665', prog > 0.05 ? 0.95 : 0.35);
-      drawStaticArc(ARC_MAROC_USA, '#DD583A', prog > 0.36 ? 0.95 : 0.25);
-      drawStaticArc(ARC_USA_LEGANES, '#F7F2E8', prog > 0.7 ? 0.75 : 0.14);
+      // Subtle inner specular terminator rim
+      const rimGrad = offCtx.createRadialGradient(
+        centerX + scale * 0.2,
+        centerY + scale * 0.2,
+        scale * 0.55,
+        centerX,
+        centerY,
+        scale
+      );
+      rimGrad.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      rimGrad.addColorStop(1, 'rgba(5, 4, 0, 0.42)');
+      offCtx.beginPath();
+      path({ type: 'Sphere' });
+      offCtx.fillStyle = rimGrad;
+      offCtx.fill();
 
       offCtx.restore();
     };
@@ -289,7 +300,6 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
         smoothProgress = progressRef.current;
       }
 
-      // Cap full globe re-bakes to <= 40Hz during fast scroll so Canvas2D never bottlenecks
       if (
         Math.abs(smoothProgress - lastBakedProgress) > 0.0006 &&
         (now - lastBakeTime >= 24 || !isSettling)
@@ -305,7 +315,27 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const t = now * 0.001;
+      const pathCtx = geoPath(cachedProjection, ctx);
       const pathTest = geoPath(cachedProjection);
+
+      // Animated dashed great-circle route arcs
+      const drawLiveArc = (arc: GeoJSON.LineString, color: string, alpha: number, speed: number) => {
+        ctx.save();
+        ctx.beginPath();
+        pathCtx(arc);
+        ctx.strokeStyle = color;
+        ctx.globalAlpha = alpha;
+        ctx.lineWidth = 2.1;
+        ctx.setLineDash([8, 6]);
+        ctx.lineDashOffset = -t * speed;
+        ctx.stroke();
+        ctx.restore();
+      };
+
+      drawLiveArc(ARC_LEGANES_MAROC, '#CBD665', smoothProgress > 0.02 ? 0.95 : 0.5, 16);
+      drawLiveArc(ARC_MAROC_USA, '#DD583A', smoothProgress > 0.32 ? 0.95 : 0.32, 22);
+      drawLiveArc(ARC_USA_LEGANES, '#F7F2E8', smoothProgress > 0.68 ? 0.78 : 0.16, 18);
+
       const targetSegFloat = Math.min(
         WAYPOINTS.length - 1,
         Math.max(0, progressRef.current * (WAYPOINTS.length - 1))
@@ -320,13 +350,13 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
         const isCurrent = activeIdx === idx || (activeIdx === 3 && idx === 0);
 
         if (isCurrent) {
-          const pulseR = 10 + ((t * 18) % 22);
-          const pulseAlpha = Math.max(0, 1 - (pulseR - 10) / 22);
+          const pulseR = 9 + ((t * 18) % 24);
+          const pulseAlpha = Math.max(0, 1 - (pulseR - 9) / 24);
           ctx.beginPath();
           ctx.arc(px, py, pulseR, 0, Math.PI * 2);
           ctx.strokeStyle = wp.color;
-          ctx.globalAlpha = pulseAlpha * 0.85;
-          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = pulseAlpha * 0.9;
+          ctx.lineWidth = 1.6;
           ctx.stroke();
           ctx.globalAlpha = 1;
         }
@@ -335,23 +365,31 @@ export function RallyGlobeMap({ progress, lang = 'es' }: RallyGlobeMapProps) {
         ctx.arc(px, py, isCurrent ? 5.5 : 3.5, 0, Math.PI * 2);
         ctx.fillStyle = isCurrent ? wp.color : '#DD583A';
         ctx.fill();
-        ctx.strokeStyle = '#110e02';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#0d0b02';
+        ctx.lineWidth = 1.8;
         ctx.stroke();
 
         if (width >= 700 || isCurrent) {
           const fullLabel = langRef.current === 'es' ? wp.labelEs : wp.labelEn;
           const shortLabel = idx === 0 ? 'MADRID' : idx === 1 ? 'MAROC' : langRef.current === 'es' ? 'EE. UU.' : 'USA';
-          const label = width >= 700 ? fullLabel : shortLabel;
-          ctx.font = '600 10px "JetBrains Mono", monospace';
+          const label = width >= 960 ? fullLabel : shortLabel;
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
           const tw = ctx.measureText(label).width;
-          const lx = Math.min(width - tw - 16, Math.max(12, px + 10));
-          const ly = py + 3;
-          if (width < 700) {
-            ctx.fillStyle = 'rgba(17, 14, 2, 0.86)';
-            ctx.fillRect(lx - 4, ly - 10, tw + 8, 14);
+          // Position label nicely away from center collisions
+          const placeLeft = idx === 2 && width >= 960;
+          const lx = placeLeft
+            ? Math.max(12, px - tw - 16)
+            : Math.min(width - tw - 16, Math.max(12, px + 11));
+          const ly = idx === 1 ? py + 15 : py + 3;
+
+          ctx.fillStyle = 'rgba(13, 11, 2, 0.82)';
+          ctx.fillRect(lx - 5, ly - 10, tw + 10, 15);
+          if (isCurrent) {
+            ctx.strokeStyle = wp.color;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(lx - 5, ly - 10, tw + 10, 15);
           }
-          ctx.fillStyle = isCurrent ? '#F7F2E8' : 'rgba(214, 209, 179, 0.72)';
+          ctx.fillStyle = isCurrent ? '#F7F2E8' : 'rgba(214, 209, 179, 0.78)';
           ctx.fillText(label, lx, ly);
         }
       });

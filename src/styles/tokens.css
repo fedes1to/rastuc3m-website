@@ -38,24 +38,37 @@
 
 :root {
   /* Official RAST UC3M Condensed Brand Guidelines Vol 1.0 Palette */
-  --exhaust: #191502;
+  --exhaust: #141102;
+  --exhaust-deep: #0c0a01;
+  --exhaust-soft: #1f1a06;
+  --exhaust-card: #221d07;
   --olive: #4F4D3B;
+  --olive-deep: #383628;
   --sienna: #DD583A;
   --sienna-hot: #ef6a48;
+  --sienna-glow: rgba(221, 88, 58, 0.28);
   --sky: #92A6A7;
   --tacha: #CBD665;
+  --tacha-glow: rgba(203, 214, 101, 0.24);
   --sand: #D6D1B3;
   --cloud: #F7F2E8;
   --cloud-dim: #ECE5D5;
-  --exhaust-card: #221D07;
+  --ink-muted: #5c5438;
+  --line-light: rgba(247, 242, 232, 0.14);
+  --line-light-strong: rgba(247, 242, 232, 0.26);
+  --line-dark: rgba(20, 17, 2, 0.16);
+  --line-dark-strong: rgba(20, 17, 2, 0.34);
 
-  /* Official Typography Hierarchy:
-     H1/H2: Wide chunky block gothic matching HWT Unit Gothic 716-720
-     H3/Body: Wide geometric grotesk matching Good Headline Pro Wide
-     Accent/Tech: Ballinger Mono equivalent */
+  /* Typography */
   --f-display: "Unbounded", "Archivo Black", "Arial Black", sans-serif;
   --f-body: "Hubot Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
 
+  /* Motion */
   --ease-race: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-snap: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Radii */
+  --r-sm: 4px;
+  --r-md: 8px;
 }

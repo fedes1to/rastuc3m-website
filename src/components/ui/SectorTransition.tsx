@@ -43,7 +43,7 @@ export function SectorTransition() {
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
           style={{
             position: 'fixed',
-            top: '64px',
+            top: '66px',
             left: 0,
             right: 0,
             height: '3px',

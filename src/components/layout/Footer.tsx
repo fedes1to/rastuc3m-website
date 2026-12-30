@@ -12,40 +12,37 @@ export function Footer() {
       style={{
         position: 'relative',
         zIndex: 10,
-        backgroundColor: '#191502',
+        background:
+          'radial-gradient(ellipse 80% 60% at 15% 0%, rgba(221, 88, 58, 0.11), transparent 60%), var(--exhaust-deep)',
         color: 'var(--cloud)',
       }}
     >
       <BrandTreadStrip variant="olive" />
-      <div className="wrap" style={{ paddingTop: '56px', paddingBottom: '34px' }}>
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(210px, 1fr))',
-            gap: '36px',
-          }}
-        >
+      <div className="wrap" style={{ paddingTop: '64px', paddingBottom: '36px' }}>
+        <div className="footer-grid">
           <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
             <img
               src="/assets/rast-logo.svg"
               alt="RAST UC3M"
-              style={{ width: '215px', maxWidth: '100%' }}
+              style={{ width: '200px', maxWidth: '100%' }}
             />
             <p
-              className="mono"
               style={{
-                fontSize: '11px',
-                letterSpacing: '0.18em',
-                color: 'var(--sky)',
+                fontSize: '14px',
+                color: 'var(--sand)',
                 lineHeight: 1.6,
+                maxWidth: '340px',
+                opacity: 0.86,
               }}
             >
-              {TEAM_META.fullTitle} · EST {TEAM_META.founded}
+              {isEs
+                ? 'Primer equipo universitario español y europeo en competir en Baja SAE. Ingeniería off-road diseñada y fabricada desde cero en la UC3M.'
+                : 'First Spanish and European student motorsport team to enter Baja SAE. Off-road engineering designed and built from scratch at UC3M.'}
             </p>
-            <div className="mono" style={{ color: 'var(--sienna)', fontSize: '13px', fontWeight: 600 }}>
+            <div className="mono" style={{ color: 'var(--sienna)', fontSize: '12px', fontWeight: 700, letterSpacing: '0.2em' }}>
               {TEAM_META.slogan}
             </div>
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '4px' }}>
+            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginTop: '6px' }}>
               {TEAM_META.socials.map((s) => (
                 <a
                   key={s.label}
@@ -53,9 +50,9 @@ export function Footer() {
                   target="_blank"
                   rel="noreferrer"
                   className="btn ghost"
-                  style={{ padding: '9px 13px', fontSize: '10px' }}
+                  style={{ padding: '8px 13px', fontSize: '10px' }}
                 >
-                  {s.label} →
+                  {s.label} <span className="arr">↗</span>
                 </a>
               ))}
             </div>
@@ -64,29 +61,33 @@ export function Footer() {
           <div>
             <h5
               className="mono"
-              style={{ color: 'var(--sienna)', marginBottom: '16px', fontSize: '11px', fontWeight: 600 }}
+              style={{ color: 'var(--tacha)', marginBottom: '16px', fontSize: '10.5px', fontWeight: 600 }}
             >
               {isEs ? 'Sectores' : 'Sectors'}
             </h5>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '11px' }}>
               <li>
                 <Link to="/" className="foot-link">
-                  {isEs ? '00 · Tramo 3D' : '00 · Stage'}
+                  <span className="foot-idx">00</span>
+                  <span>{isEs ? 'Tramo 3D' : 'Stage'}</span>
                 </Link>
               </li>
               <li>
                 <Link to="/story" className="foot-link">
-                  {isEs ? '01 · Historia & Maroc → Baja SAE' : '01 · Story & Maroc → Baja SAE'}
+                  <span className="foot-idx">01</span>
+                  <span>{isEs ? 'Historia · Maroc → Baja' : 'Story · Maroc → Baja'}</span>
                 </Link>
               </li>
               <li>
                 <Link to="/team" className="foot-link">
-                  {isEs ? '02 · Equipo y Áreas' : '02 · Team & Departments'}
+                  <span className="foot-idx">02</span>
+                  <span>{isEs ? 'Equipo y Áreas' : 'Team & Departments'}</span>
                 </Link>
               </li>
               <li>
                 <Link to="/sponsors" className="foot-link">
-                  {isEs ? '03 · Patrocinadores y Dossier' : '03 · Sponsors & Dossier'}
+                  <span className="foot-idx">03</span>
+                  <span>{isEs ? 'Patrocinadores' : 'Sponsors & Dossier'}</span>
                 </Link>
               </li>
             </ul>
@@ -95,14 +96,14 @@ export function Footer() {
           <div>
             <h5
               className="mono"
-              style={{ color: 'var(--sienna)', marginBottom: '16px', fontSize: '11px', fontWeight: 600 }}
+              style={{ color: 'var(--tacha)', marginBottom: '16px', fontSize: '10.5px', fontWeight: 600 }}
             >
               {isEs ? 'Colaboraciones' : 'Partnerships'}
             </h5>
-            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '11px' }}>
               <li>
                 <Link to="/sponsors" className="foot-link">
-                  {isEs ? 'Ser patrocinador' : 'Become a sponsor'}
+                  <span>{isEs ? 'Ser patrocinador' : 'Become a sponsor'}</span>
                 </Link>
               </li>
               <li>
@@ -110,7 +111,7 @@ export function Footer() {
                   href={`mailto:${TEAM_META.email}?subject=RAST%20UC3M%20Sponsorship%20Dossier`}
                   className="foot-link"
                 >
-                  {isEs ? 'Solicitar dossier de patrocinio' : 'Request sponsorship dossier'}
+                  <span>{isEs ? 'Solicitar dossier' : 'Request dossier'}</span>
                 </a>
               </li>
               <li>
@@ -118,7 +119,7 @@ export function Footer() {
                   href={`mailto:${TEAM_META.email}?subject=RAST%20UC3M%20Press%20Kit`}
                   className="foot-link"
                 >
-                  {isEs ? 'Kit de prensa' : 'Press kit'}
+                  <span>{isEs ? 'Kit de prensa' : 'Press kit'}</span>
                 </a>
               </li>
             </ul>
@@ -127,17 +128,17 @@ export function Footer() {
           <div>
             <h5
               className="mono"
-              style={{ color: 'var(--sienna)', marginBottom: '16px', fontSize: '11px', fontWeight: 600 }}
+              style={{ color: 'var(--tacha)', marginBottom: '16px', fontSize: '10.5px', fontWeight: 600 }}
             >
               {isEs ? 'Taller' : 'Workshop'}
             </h5>
             <ul style={{ listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '10px' }}>
               <li style={{ fontSize: '14px', color: 'var(--sand)' }}>Av. Universidad 30</li>
               <li style={{ fontSize: '14px', color: 'var(--sand)' }}>Leganés 28911 · Madrid · ES</li>
-              <li className="mono" style={{ fontSize: '11px', color: 'var(--sky)' }}>
+              <li className="mono" style={{ fontSize: '10px', color: 'var(--sky)', paddingTop: '2px' }}>
                 {TEAM_META.coordinates}
               </li>
-              <li>
+              <li style={{ paddingTop: '4px' }}>
                 <a href={`mailto:${TEAM_META.email}`} className="foot-link">
                   {TEAM_META.email}
                 </a>
@@ -153,35 +154,62 @@ export function Footer() {
 
         <div
           style={{
-            marginTop: '48px',
+            marginTop: '52px',
             paddingTop: '22px',
-            borderTop: '1px solid rgba(247, 242, 232, 0.14)',
+            borderTop: '1px solid rgba(247, 242, 232, 0.1)',
             display: 'flex',
             justifyContent: 'space-between',
             flexWrap: 'wrap',
-            gap: '14px',
+            gap: '12px',
             fontFamily: 'var(--f-mono)',
-            fontSize: '11px',
+            fontSize: '10px',
             letterSpacing: '0.16em',
             textTransform: 'uppercase',
-            color: 'var(--sky)',
+            color: 'rgba(146, 166, 167, 0.85)',
           }}
         >
-          <div>© RAST UC3M · Rally Student Team</div>
+          <div>© RAST UC3M · EST {TEAM_META.founded}</div>
           <div>{isEs ? 'Diseñado en Leganés · Probado en tierra' : 'Built in Leganés · Raced on gravel'}</div>
           <div>2020 Lada Niva → 2022 Maroc → Baja SAE</div>
         </div>
       </div>
       <style>{`
+        .footer-grid {
+          display: grid;
+          grid-template-columns: minmax(260px, 1.45fr) repeat(3, minmax(150px, 1fr));
+          gap: 42px;
+        }
+        @media (max-width: 960px) {
+          .footer-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 32px;
+          }
+        }
+        @media (max-width: 560px) {
+          .footer-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+          }
+        }
         .foot-link {
+          display: inline-flex;
+          align-items: center;
+          gap: 9px;
           font-size: 14px;
           color: var(--cloud);
           opacity: 0.78;
-          transition: opacity 0.2s ease, color 0.2s ease;
+          transition: opacity 0.18s ease, color 0.18s ease, transform 0.18s var(--ease-race);
         }
         .foot-link:hover {
           opacity: 1;
           color: var(--sienna);
+          transform: translateX(3px);
+        }
+        .foot-idx {
+          font-family: var(--f-mono);
+          font-size: 10px;
+          color: var(--sienna);
+          letter-spacing: 0.1em;
         }
       `}</style>
     </footer>

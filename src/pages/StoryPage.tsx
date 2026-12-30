@@ -5,6 +5,7 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { RallyGlobeMap } from '../components/map/RallyGlobeMap';
 import { ShowroomCarCanvas } from '../components/three/ShowroomCarCanvas';
+import { BrandTreadStrip } from '../components/ui/BrandTreadStrip';
 import { TEAM_META } from '../data/rastData';
 import { telemetryAudio } from '../utils/telemetryFx';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -53,7 +54,7 @@ const STAGES_BY_LANG: Record<'es' | 'en', StageStop[]> = {
       coords: '36°10′N · 86°47′W',
       location: 'EUROPA → ESTADOS UNIDOS',
       title: 'NUEVA ETAPA:',
-      accentWord: 'RAST BAJA SAE.',
+      accentWord: 'BAJA SAE.',
       fact: 'Damos el salto del Lada Niva a diseñar y construir un Baja SAE para Estados Unidos.',
       badge: 'CAMBIO DE ETAPA // LADA NIVA → RAST BAJA SAE',
       scrollFraction: 0.68,
@@ -63,10 +64,10 @@ const STAGES_BY_LANG: Record<'es' | 'en', StageStop[]> = {
       year: 'HOY',
       coords: '40°19′N · 03°45′W',
       location: 'TALLER UC3M · LEGANÉS',
-      title: '20+ ESTUDIANTES.',
+      title: '28 MIEMBROS.',
       accentWord: 'DESDE CERO.',
       fact: 'Diseñando y fabricando desde cero nuestro primer vehículo off-road de competición.',
-      badge: 'RAST-01 // 20+ ESTUDIANTES · DESDE CERO',
+      badge: 'RAST-01 // FABRICACIÓN EN LEGANÉS',
       scrollFraction: 0.96,
     },
   ],
@@ -99,7 +100,7 @@ const STAGES_BY_LANG: Record<'es' | 'en', StageStop[]> = {
       coords: '36°10′N · 86°47′W',
       location: 'EUROPE → UNITED STATES',
       title: 'NEW PHASE:',
-      accentWord: 'RAST BAJA SAE.',
+      accentWord: 'BAJA SAE.',
       fact: 'Transitioning from the Lada Niva challenge to building a Baja SAE racer for the United States.',
       badge: 'PHASE SHIFT // LADA NIVA → RAST BAJA SAE',
       scrollFraction: 0.68,
@@ -109,10 +110,10 @@ const STAGES_BY_LANG: Record<'es' | 'en', StageStop[]> = {
       year: 'NOW',
       coords: '40°19′N · 03°45′W',
       location: 'UC3M WORKSHOP · LEGANÉS',
-      title: '20+ STUDENTS.',
+      title: '28 MEMBERS.',
       accentWord: 'FROM SCRATCH.',
       fact: 'Designing and manufacturing our first off-road competition vehicle from zero.',
-      badge: 'RAST-01 // 20+ STUDENTS · BUILT FROM SCRATCH',
+      badge: 'RAST-01 // BUILT IN LEGANÉS',
       scrollFraction: 0.96,
     },
   ],
@@ -155,7 +156,7 @@ export function StoryPage() {
   };
 
   return (
-    <div style={{ position: 'relative', zIndex: 10, background: 'var(--exhaust)' }}>
+    <div style={{ position: 'relative', zIndex: 10, background: 'var(--exhaust-deep)' }}>
       {/* ========== FULLSCREEN NATURAL-EARTH 3D GLOBE MAP TRACK ========== */}
       <div ref={trackRef} className="story-track" style={{ height: '380vh', position: 'relative' }}>
         <div
@@ -166,13 +167,12 @@ export function StoryPage() {
             height: '100vh',
             width: '100%',
             overflow: 'hidden',
-            background: '#110e02',
+            background: '#0d0b02',
           }}
         >
-          {/* Real 110m Natural Earth Orthographic Globe */}
           <RallyGlobeMap progress={progress} lang={lang} />
 
-          {/* Subtle Side Vignette for Text Legibility while keeping center globe crisp */}
+          {/* Edge vignette only on outer sides so central globe + pins remain unobstructed */}
           <div
             aria-hidden="true"
             className="story-vignette"
@@ -180,12 +180,11 @@ export function StoryPage() {
               position: 'absolute',
               inset: 0,
               background:
-                'linear-gradient(90deg, rgba(15,13,2,0.78) 0%, rgba(15,13,2,0.18) 44%, rgba(15,13,2,0.1) 100%)',
+                'linear-gradient(90deg, rgba(13,11,2,0.88) 0%, rgba(13,11,2,0.34) 29%, rgba(13,11,2,0) 46%, rgba(13,11,2,0) 68%, rgba(13,11,2,0.6) 100%)',
               pointerEvents: 'none',
             }}
           />
 
-          {/* FOREGROUND HUD + REAL LADA NIVA PHOTOS + PHASE TRANSITION */}
           <div
             className="wrap story-hud"
             style={{
@@ -193,12 +192,13 @@ export function StoryPage() {
               zIndex: 4,
               height: '100%',
               paddingTop: '88px',
-              paddingBottom: '30px',
+              paddingBottom: '26px',
               display: 'flex',
               flexDirection: 'column',
               justifyContent: 'space-between',
             }}
           >
+            {/* Top Telemetry Bar */}
             <div
               className="story-topbar"
               style={{
@@ -207,34 +207,39 @@ export function StoryPage() {
                 alignItems: 'center',
                 flexWrap: 'wrap',
                 gap: '8px',
-                borderBottom: '1px solid rgba(247,242,232,0.18)',
+                borderBottom: '1px solid rgba(247,242,232,0.14)',
                 paddingBottom: '10px',
               }}
             >
-              <div className="mono" style={{ fontSize: '11px', color: 'var(--tacha)' }}>
-                <span className="live-dot tacha" style={{ marginRight: '8px' }} />
-                {activeStage.location}
+              <div
+                className="mono"
+                style={{ fontSize: '10.5px', color: 'var(--tacha)', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
+              >
+                <span className="live-dot tacha" />
+                <span>{activeStage.location}</span>
               </div>
-              <div className="mono" style={{ fontSize: '11px', color: 'var(--sky)' }}>
-                {activeStage.coords} · SCROLL {Math.round(progress * 100)}%
+              <div className="mono" style={{ fontSize: '10.5px', color: 'var(--sky)' }}>
+                {activeStage.coords} · {String(Math.round(progress * 100)).padStart(3, '0')}%
               </div>
             </div>
 
+            {/* 3-Zone Grid: Text Left | Open Globe Window Center | Photo Right */}
             <div className="story-map-grid">
               <motion.div
                 key={`${lang}-${activeStage.id}`}
-                initial={{ opacity: 0.85, y: 8 }}
+                initial={{ opacity: 0.7, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.2 }}
+                transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+                className="story-copy-col"
               >
-                <div className="mono" style={{ fontSize: '11px', color: 'var(--sienna)' }}>
+                <div className="mono" style={{ fontSize: '10.5px', color: 'var(--sienna)', letterSpacing: '0.2em' }}>
                   {isEs ? 'ETAPA' : 'STAGE'} 0{activeIndex + 1} // {activeStage.year}
                 </div>
                 <h1
                   className="display story-title"
                   style={{
-                    fontSize: 'clamp(34px, 4.6vw, 62px)',
-                    lineHeight: 0.92,
+                    fontSize: 'clamp(28px, 3.3vw, 48px)',
+                    lineHeight: 1.02,
                     marginTop: '10px',
                     color: 'var(--cloud)',
                   }}
@@ -251,55 +256,72 @@ export function StoryPage() {
                   className="story-fact"
                   style={{
                     marginTop: '14px',
-                    fontSize: '18px',
-                    lineHeight: 1.5,
+                    fontSize: '16px',
+                    lineHeight: 1.55,
                     color: 'var(--sand)',
-                    maxWidth: '460px',
+                    maxWidth: '370px',
                   }}
                 >
                   {activeStage.fact}
                 </p>
 
-                <div className="story-years" style={{ display: 'flex', gap: '8px', marginTop: '18px', flexWrap: 'wrap' }}>
-                  {stages.map((st, idx) => (
-                    <button
-                      key={st.id}
-                      type="button"
-                      onClick={() => jumpToStage(st.scrollFraction)}
-                      className="mono"
-                      style={{
-                        padding: '8px 13px',
-                        fontSize: '10.5px',
-                        border:
-                          idx === activeIndex
-                            ? '1px solid var(--tacha)'
-                            : '1px solid rgba(247,242,232,0.24)',
-                        background:
-                          idx === activeIndex ? 'var(--sienna)' : 'rgba(25,21,2,0.78)',
-                        color: idx === activeIndex ? 'var(--exhaust)' : 'var(--cloud)',
-                        fontWeight: 700,
-                      }}
-                    >
-                      {st.year}
-                    </button>
-                  ))}
+                {/* Connected Year Selector */}
+                <div className="story-years" style={{ marginTop: '20px' }}>
+                  <div
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      border: '1px solid rgba(247,242,232,0.18)',
+                      background: 'rgba(13,11,2,0.78)',
+                      backdropFilter: 'blur(8px)',
+                    }}
+                  >
+                    {stages.map((st, idx) => {
+                      const active = idx === activeIndex;
+                      return (
+                        <button
+                          key={st.id}
+                          type="button"
+                          onClick={() => jumpToStage(st.scrollFraction)}
+                          className="mono"
+                          style={{
+                            padding: '8px 13px',
+                            fontSize: '10px',
+                            borderLeft: idx > 0 ? '1px solid rgba(247,242,232,0.12)' : 'none',
+                            background: active ? 'var(--sienna)' : 'transparent',
+                            color: active ? 'var(--exhaust-deep)' : 'var(--cloud)',
+                            fontWeight: 700,
+                            transition: 'background 0.16s ease, color 0.16s ease',
+                          }}
+                        >
+                          {st.year}
+                        </button>
+                      );
+                    })}
+                  </div>
                 </div>
               </motion.div>
 
+              {/* Center Spacer keeps desktop globe + pins completely unobstructed */}
+              <div className="story-globe-window" aria-hidden="true" />
+
+              {/* Compact Right-Hand Media Frame */}
               <div
                 className="cad-corner story-media-box"
                 style={{
                   position: 'relative',
-                  aspectRatio: '16 / 10',
+                  aspectRatio: '16 / 10.5',
                   width: '100%',
-                  border: '2px solid rgba(247,242,232,0.28)',
-                  background: '#110e02',
+                  border: '1px solid rgba(247,242,232,0.28)',
+                  background: '#0d0b02',
                   overflow: 'hidden',
+                  boxShadow: '0 24px 64px rgba(0, 0, 0, 0.58)',
                 }}
               >
                 <img
                   src="/images/niva-paddock.jpg"
                   alt="RAST UC3M Lada Niva #368 en paddock"
+                  className="photo-paddock"
                   style={{
                     position: 'absolute',
                     inset: 0,
@@ -307,14 +329,15 @@ export function StoryPage() {
                     height: '100%',
                     objectFit: 'cover',
                     opacity: activeIndex === 0 ? 1 : 0,
-                    transform: activeIndex === 0 ? 'scale(1)' : 'scale(1.05)',
-                    transition: 'opacity 0.4s ease, transform 0.6s ease',
+                    transform: activeIndex === 0 ? 'scale(1)' : 'scale(1.06)',
+                    transition: 'opacity 0.4s ease, transform 0.65s ease',
                   }}
                 />
 
                 <img
                   src="/images/niva-maroc-sunset.jpg"
                   alt="RAST UC3M Lada Niva #368 en el desierto de Marruecos al atardecer"
+                  className="photo-archive"
                   style={{
                     position: 'absolute',
                     inset: 0,
@@ -338,7 +361,7 @@ export function StoryPage() {
                     opacity: activeIndex >= 2 ? 1 : 0,
                     pointerEvents: activeIndex >= 2 ? 'auto' : 'none',
                     background:
-                      'radial-gradient(circle at 50% 50%, rgba(79,77,59,0.32), #110e02 82%)',
+                      'radial-gradient(circle at 50% 55%, rgba(79,77,59,0.28), #0d0b02 82%)',
                     transition: 'opacity 0.4s ease',
                   }}
                 >
@@ -352,7 +375,7 @@ export function StoryPage() {
                       top: 0,
                       bottom: 0,
                       left: `${100 - transitionPct * 100}%`,
-                      width: '4px',
+                      width: '3px',
                       background: 'var(--tacha)',
                       boxShadow: '0 0 18px var(--sienna)',
                       zIndex: 6,
@@ -360,30 +383,32 @@ export function StoryPage() {
                   />
                 )}
 
+                {/* Full-width bottom gradient caption bar */}
                 <div
-                  className="mono"
                   style={{
                     position: 'absolute',
-                    left: '10px',
-                    bottom: '10px',
-                    right: '10px',
-                    width: 'fit-content',
-                    maxWidth: 'calc(100% - 20px)',
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
                     zIndex: 8,
-                    padding: '6px 10px',
-                    background: 'rgba(25,21,2,0.9)',
-                    borderLeft: '3px solid var(--sienna)',
-                    fontSize: '9.5px',
-                    color: 'var(--cloud)',
+                    padding: '28px 14px 11px',
+                    background: 'linear-gradient(180deg, rgba(13,11,2,0) 0%, rgba(13,11,2,0.88) 100%)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '8px',
                   }}
                 >
-                  {activeIndex === 2
-                    ? `${activeStage.badge} (${Math.round(transitionPct * 100)}%)`
-                    : activeStage.badge}
+                  <span style={{ width: '10px', height: '2px', background: 'var(--sienna)', flexShrink: 0 }} />
+                  <span className="mono" style={{ fontSize: '9px', color: 'var(--cloud)', letterSpacing: '0.16em' }}>
+                    {activeIndex === 2
+                      ? `${activeStage.badge} (${Math.round(transitionPct * 100)}%)`
+                      : activeStage.badge}
+                  </span>
                 </div>
               </div>
             </div>
 
+            {/* Bottom Controls */}
             <div
               className="story-bottombar"
               style={{
@@ -394,7 +419,7 @@ export function StoryPage() {
                 gap: '12px',
               }}
             >
-              <span className="mono story-scroll-hint" style={{ fontSize: '10.5px', color: 'var(--sky)' }}>
+              <span className="mono story-scroll-hint" style={{ fontSize: '10px', color: 'var(--sky)' }}>
                 {activeIndex < 3
                   ? isEs
                     ? 'HAZ SCROLL O PULSA EL AÑO PARA GIRAR EL GLOBO ↓'
@@ -403,7 +428,7 @@ export function StoryPage() {
                     ? 'FIN DE RUTA // CONOCE AL EQUIPO →'
                     : 'END OF ROUTE // MEET THE TEAM →'}
               </span>
-              <Link to="/team" className="btn primary" style={{ padding: '11px 18px' }}>
+              <Link to="/team" className="btn primary" style={{ padding: '11px 20px', fontSize: '10.5px' }}>
                 <span>{isEs ? 'Equipo y Áreas' : 'Team & Roster'}</span>
                 <span className="arr">→</span>
               </Link>
@@ -413,42 +438,63 @@ export function StoryPage() {
       </div>
 
       {/* ========== CLEAN SUMMARY BAND (CLOUD) ========== */}
-      <section style={{ background: 'var(--cloud)', color: 'var(--exhaust)', padding: '64px 0' }}>
-        <div className="wrap">
+      <section style={{ background: 'var(--cloud)', color: 'var(--exhaust)' }}>
+        <BrandTreadStrip variant="sienna" />
+        <div className="wrap" style={{ paddingTop: '72px', paddingBottom: '78px' }}>
+          <div style={{ marginBottom: '28px' }}>
+            <div className="eyebrow" style={{ marginBottom: '8px' }}>
+              {isEs ? 'Cronología Completa' : 'Full Timeline'}
+            </div>
+            <h2 className="display" style={{ fontSize: 'clamp(26px, 3.6vw, 42px)' }}>
+              {isEs ? 'DE LEGANÉS A BAJA SAE' : 'FROM LEGANÉS TO BAJA SAE'}
+            </h2>
+          </div>
+
           <div
             style={{
               display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))',
-              borderTop: '2px solid var(--exhaust)',
-              borderLeft: '1px solid rgba(25,21,2,0.2)',
+              gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))',
+              gap: '18px',
             }}
           >
-            {stages.map((st) => (
+            {stages.map((st, idx) => (
               <div
                 key={st.id}
+                className="story-summary-card"
                 style={{
-                  padding: '24px 20px',
-                  borderRight: '1px solid rgba(25,21,2,0.2)',
-                  borderBottom: '1px solid rgba(25,21,2,0.2)',
+                  background: 'var(--cloud-dim)',
+                  border: '1px solid var(--line-dark)',
+                  borderTop: `3px solid ${idx === 2 ? 'var(--sienna)' : idx === 3 ? 'var(--exhaust)' : 'var(--olive)'}`,
+                  padding: '26px 22px',
+                  transition: 'transform 0.2s var(--ease-race), box-shadow 0.2s ease',
                 }}
               >
-                <div className="display" style={{ fontSize: '32px', color: 'var(--sienna)' }}>
-                  {st.year}
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+                  <div className="display tabular" style={{ fontSize: '30px', color: 'var(--sienna)' }}>
+                    {st.year}
+                  </div>
+                  <span className="mono" style={{ fontSize: '9.5px', color: 'var(--ink-muted)' }}>
+                    0{idx + 1}
+                  </span>
                 </div>
-                <div className="mono" style={{ fontSize: '10px', color: '#5c5438', marginTop: '6px' }}>
+                <div className="mono" style={{ fontSize: '9.5px', color: 'var(--ink-muted)', marginTop: '10px' }}>
                   {st.location}
                 </div>
-                <div className="display" style={{ fontSize: '17px', marginTop: '10px' }}>
+                <div className="display" style={{ fontSize: '16px', marginTop: '10px', lineHeight: 1.15 }}>
                   {st.title} {st.accentWord}
                 </div>
-                <p style={{ fontSize: '14px', marginTop: '8px', color: '#2d2814' }}>{st.fact}</p>
+                <p style={{ fontSize: '14px', marginTop: '10px', color: '#332d18', lineHeight: 1.55 }}>
+                  {st.fact}
+                </p>
               </div>
             ))}
           </div>
 
           <div
             style={{
-              marginTop: '34px',
+              marginTop: '38px',
+              paddingTop: '24px',
+              borderTop: '1px solid var(--line-dark)',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -456,7 +502,7 @@ export function StoryPage() {
               gap: '14px',
             }}
           >
-            <span className="mono" style={{ fontSize: '11px', color: '#5c5438' }}>
+            <span className="mono" style={{ fontSize: '10.5px', color: 'var(--ink-muted)' }}>
               {TEAM_META.fullTitle}
             </span>
             <Link to="/sponsors" className="btn dark">
@@ -467,12 +513,23 @@ export function StoryPage() {
       </section>
 
       <style>{`
+        .story-summary-card:hover {
+          transform: translateY(-3px);
+          box-shadow: 0 12px 26px rgba(20, 17, 2, 0.08);
+        }
         .story-map-grid {
           display: grid;
-          grid-template-columns: 0.9fr 0.95fr;
-          gap: 48px;
+          grid-template-columns: minmax(290px, 380px) minmax(120px, 1fr) minmax(300px, 410px);
+          gap: 24px;
           align-items: center;
-          justify-content: space-between;
+        }
+        @media (max-width: 1120px) {
+          .story-map-grid {
+            grid-template-columns: 0.9fr 1fr;
+          }
+          .story-globe-window {
+            display: none;
+          }
         }
         @media (max-width: 960px) {
           .story-map-grid {
@@ -488,7 +545,7 @@ export function StoryPage() {
             height: 100svh !important;
           }
           .story-hud {
-            padding-top: 72px !important;
+            padding-top: 74px !important;
             padding-bottom: 14px !important;
             justify-content: space-between !important;
           }
@@ -496,7 +553,7 @@ export function StoryPage() {
             padding-bottom: 6px !important;
           }
           .story-topbar .mono {
-            font-size: 9.5px !important;
+            font-size: 9px !important;
           }
           .story-map-grid {
             flex: 1 !important;
@@ -507,24 +564,23 @@ export function StoryPage() {
             padding: 8px 0 !important;
           }
           .story-title {
-            font-size: clamp(23px, 6.8vw, 31px) !important;
+            font-size: clamp(23px, 6.5vw, 31px) !important;
             margin-top: 4px !important;
           }
           .story-fact {
             margin-top: 6px !important;
             font-size: 13px !important;
-            line-height: 1.38 !important;
+            line-height: 1.4 !important;
           }
           .story-years {
             margin-top: 10px !important;
-            gap: 6px !important;
           }
           .story-years button {
             padding: 6px 10px !important;
-            font-size: 10px !important;
+            font-size: 9.5px !important;
           }
           .story-media-box {
-            height: 168px !important;
+            height: 170px !important;
             aspect-ratio: auto !important;
             margin-top: auto !important;
           }
@@ -538,11 +594,11 @@ export function StoryPage() {
           .story-vignette {
             background: linear-gradient(
               180deg,
-              rgba(15,13,2,0.88) 0%,
-              rgba(15,13,2,0.22) 26%,
-              rgba(15,13,2,0.0) 48%,
-              rgba(15,13,2,0.38) 74%,
-              rgba(15,13,2,0.88) 100%
+              rgba(13,11,2,0.92) 0%,
+              rgba(13,11,2,0.28) 28%,
+              rgba(13,11,2,0) 48%,
+              rgba(13,11,2,0.34) 74%,
+              rgba(13,11,2,0.9) 100%
             ) !important;
           }
         }
